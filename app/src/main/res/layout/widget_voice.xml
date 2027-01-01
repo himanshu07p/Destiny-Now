@@ -3,17 +3,14 @@
     android:id="@+id/voice_widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="4dp">
+    android:padding="2dp">
 
     <ImageView
         android:id="@+id/voice_widget_circle"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_gravity="center"
-        android:background="@drawable/widget_voice_circle_bg"
         android:contentDescription="Destiny Voice"
-        android:padding="10dp"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ic_launcher_monochrome" />
+        android:scaleType="fitCenter" />
 
 </FrameLayout>
