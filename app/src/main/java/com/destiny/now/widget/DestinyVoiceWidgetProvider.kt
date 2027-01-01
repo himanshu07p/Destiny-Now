@@ -40,7 +40,7 @@ class DestinyVoiceWidgetProvider : AppWidgetProvider(), KoinComponent {
                 )
                 appWidgetIds.forEach { widgetId ->
                     val views = RemoteViews(context.packageName, R.layout.widget_voice)
-                    views.setTextViewText(R.id.voice_widget_label, nickname)
+                    views.setContentDescription(R.id.voice_widget_circle, nickname)
                     views.setOnClickPendingIntent(R.id.voice_widget_root, pendingIntent)
                     appWidgetManager.updateAppWidget(widgetId, views)
                 }
