@@ -3,21 +3,24 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Minimalist "D" / forward-arrow focus mark in pure white -->
+    <!-- Sweeping orbital arc (round shooting-star trail) -->
     <path
-        android:pathData="M34,30 L56,30 A24,24 0 0,1 80,54 A24,24 0 0,1 56,78 L34,78 Z"
+        android:pathData="M29,67 C22,50 32,29 53,27 C70,25 82,36 80,52"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="6.5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <!-- Crisp forward "Now" spark dot -->
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round" />
+    <!-- Secondary inner motion arc -->
+    <path
+        android:pathData="M36,74 C50,82 70,76 77,60"
+        android:strokeColor="#73FFFFFF"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round" />
+    <!-- Crisp 4-point shooting star spark -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M56,48 A6,6 0 1,1 55.99,48 Z" />
-    <!-- Diagonal cut accent bar -->
+        android:pathData="M78,42 L80.8,51.2 L90,54 L80.8,56.8 L78,66 L75.2,56.8 L66,54 L75.2,51.2 Z" />
+    <!-- Secondary twinkle star -->
     <path
-        android:pathData="M34,30 L34,78"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="6.5"
-        android:strokeLineCap="round" />
+        android:fillColor="#D9FFFFFF"
+        android:pathData="M31,72 L32.4,76.6 L37,78 L32.4,79.4 L31,84 L29.6,79.4 L25,78 L29.6,76.6 Z" />
 </vector>

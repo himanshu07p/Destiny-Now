@@ -1,54 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#3E5AA9" />
-      <stop offset="55%" stop-color="#5B4B9E" />
-      <stop offset="100%" stop-color="#6750A4" />
-    </linearGradient>
-    <radialGradient id="haloGrad" cx="50%" cy="46%" r="52%">
-      <stop offset="0%" stop-color="#EADDFF" stop-opacity="0.28" />
-      <stop offset="100%" stop-color="#EADDFF" stop-opacity="0" />
-    </radialGradient>
-    <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#FFFFFF" />
-      <stop offset="100%" stop-color="#EADDFF" />
-    </linearGradient>
-  </defs>
-
-  <!-- M3 Squircle Background (rx=112 fits Google Play icon mask) -->
-  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bgGrad)" />
-  <circle cx="256" cy="242" r="220" fill="url(#haloGrad)" />
-
-  <!-- Subtle outer momentum arc -->
-  <circle
-    cx="256"
-    cy="256"
-    r="152"
-    fill="none"
-    stroke="#FFFFFF"
-    stroke-opacity="0.16"
-    stroke-width="18"
-  />
-
-  <!-- Primary open focus ring (gaps at top-right for spark dot) -->
-  <path
-    d="M 358 148 A 148 148 0 1 0 398 228"
-    fill="none"
-    stroke="url(#ringGrad)"
-    stroke-width="34"
-    stroke-linecap="round"
-  />
-
-  <!-- Now / Completion spark dot at top-right -->
-  <circle cx="388" cy="176" r="22" fill="#FFD8E4" />
-
-  <!-- Rounded checkmark representing task completion + focus -->
-  <path
-    d="M 192 262 L 238 308 L 326 206"
-    fill="none"
-    stroke="#FFFFFF"
-    stroke-width="38"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="512" height="512">
+  <!-- Matte black squircle backdrop -->
+  <rect width="108" height="108" rx="24" fill="#0D0D0E"/>
+  <!-- Sweeping orbital arc (round shooting-star trail) -->
+  <path d="M29,67 C22,50 32,29 53,27 C70,25 82,36 80,52" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/>
+  <!-- Secondary inner tapered motion arc -->
+  <path d="M36,74 C50,82 70,76 77,60" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Crisp 4-point shooting star spark at arc tip -->
+  <path d="M78,42 L80.8,51.2 L90,54 L80.8,56.8 L78,66 L75.2,56.8 L66,54 L75.2,51.2 Z" fill="#FFFFFF"/>
+  <!-- Tiny secondary twinkle star -->
+  <path d="M31,72 L32.4,76.6 L37,78 L32.4,79.4 L31,84 L29.6,79.4 L25,78 L29.6,76.6 Z" fill="#FFFFFF" fill-opacity="0.85"/>
 </svg>
