@@ -144,10 +144,13 @@ class TodayViewModel(
         estimatedMinutes: Int?,
         recurrenceRule: com.destiny.now.data.local.model.RecurrenceRule = com.destiny.now.data.local.model.RecurrenceRule.NONE,
         startTimeEpochMs: Long? = null,
-        energyLevel: EnergyLevel = EnergyLevel.MEDIUM
+        energyLevel: EnergyLevel = EnergyLevel.MEDIUM,
+        preDeadlineMinutes: Int? = null,
+        customReminderEpochMs: Long? = null
     ) {
         viewModelScope.launch {
             val now = System.currentTimeMillis()
+            val settings = appPreferences.getSettings()
             val localDate = Instant.ofEpochMilli(deadlineEpochMs)
                 .atZone(ZoneId.systemDefault())
                 .toLocalDate()
@@ -159,13 +162,19 @@ class TodayViewModel(
                 scheduledAtEpochMs = now,
                 startTimeEpochMs = startTimeEpochMs,
                 deadlineEpochMs = deadlineEpochMs,
+                customReminderEpochMs = customReminderEpochMs,
+                preDeadlineMinutes = preDeadlineMinutes,
                 estimatedMinutes = estimatedMinutes,
                 priority = priority,
                 energyLevel = energyLevel,
                 recurrenceRule = recurrenceRule
             )
             taskDao.upsertTask(task)
-            alarmScheduler.scheduleForTask(task)
+            alarmScheduler.scheduleForTask(
+                task = task,
+                defaultPreDeadlineMin = settings.defaultPreDeadlineMinutes,
+                startTimeEnabled = settings.startTimeRemindersEnabled
+            )
         }
     }
 

@@ -119,11 +119,14 @@ class FocusViewModel(
         priority: com.destiny.now.data.local.model.Priority,
         estimatedMinutes: Int?,
         recurrenceRule: com.destiny.now.data.local.model.RecurrenceRule = com.destiny.now.data.local.model.RecurrenceRule.NONE,
-        startTimeEpochMs: Long? = null
+        startTimeEpochMs: Long? = null,
+        preDeadlineMinutes: Int? = null,
+        customReminderEpochMs: Long? = null
     ) {
         val current = uiState.value.item?.task ?: return
         viewModelScope.launch {
             val now = System.currentTimeMillis()
+            val settings = appPreferences.getSettings()
             val localDate = java.time.Instant.ofEpochMilli(deadlineEpochMs)
                 .atZone(java.time.ZoneId.systemDefault())
                 .toLocalDate()
@@ -134,6 +137,8 @@ class FocusViewModel(
                 scheduledDate = localDate,
                 startTimeEpochMs = startTimeEpochMs,
                 deadlineEpochMs = deadlineEpochMs,
+                customReminderEpochMs = customReminderEpochMs,
+                preDeadlineMinutes = preDeadlineMinutes,
                 priority = priority,
                 estimatedMinutes = estimatedMinutes,
                 recurrenceRule = recurrenceRule,
@@ -141,7 +146,11 @@ class FocusViewModel(
                 updatedAtEpochMs = now
             )
             taskDao.upsertTask(updated)
-            alarmScheduler.scheduleForTask(updated)
+            alarmScheduler.scheduleForTask(
+                task = updated,
+                defaultPreDeadlineMin = settings.defaultPreDeadlineMinutes,
+                startTimeEnabled = settings.startTimeRemindersEnabled
+            )
         }
     }
 

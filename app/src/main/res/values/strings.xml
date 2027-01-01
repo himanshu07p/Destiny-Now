@@ -2,6 +2,12 @@
     <string name="app_name">Destiny Now</string>
     <string name="notif_channel_deadlines">Task Deadlines</string>
     <string name="notif_channel_deadlines_desc">Persistent deadline reminders with auto-snooze loop until Done or Snooze 15m.</string>
+    <string name="notif_channel_pre_deadline">Pre-Deadline Reminders</string>
+    <string name="notif_channel_pre_deadline_desc">Advance heads-up alert before a task deadline arrives.</string>
+    <string name="notif_channel_start_time">Task Start Times</string>
+    <string name="notif_channel_start_time_desc">Alert when a time-blocked task is scheduled to start.</string>
+    <string name="notif_channel_custom">Custom Reminders</string>
+    <string name="notif_channel_custom_desc">One-off custom reminder time set on a specific task.</string>
     <string name="shortcut_quick_add">Quick Add</string>
     <string name="shortcut_quick_add_long">Add a new task right away</string>
 </resources>

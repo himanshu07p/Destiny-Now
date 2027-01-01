@@ -512,8 +512,18 @@ fun TodayScreen(
                 showTaskSheet = false
                 draftTaskTitle = null
             },
-            onSave = { title, notes, deadlineMs, priority, est, recurrence, startMs ->
-                viewModel.createTask(title, notes, deadlineMs, priority, est, recurrence, startMs)
+            onSave = { title, notes, deadlineMs, priority, est, recurrence, startMs, preMin, customMs ->
+                viewModel.createTask(
+                    title = title,
+                    notes = notes,
+                    deadlineEpochMs = deadlineMs,
+                    priority = priority,
+                    estimatedMinutes = est,
+                    recurrenceRule = recurrence,
+                    startTimeEpochMs = startMs,
+                    preDeadlineMinutes = preMin,
+                    customReminderEpochMs = customMs
+                )
             }
         )
     }

@@ -28,7 +28,8 @@ val appModule = module {
             .addMigrations(
                 DestinyDatabase.MIGRATION_1_2,
                 DestinyDatabase.MIGRATION_2_3,
-                DestinyDatabase.MIGRATION_3_4
+                DestinyDatabase.MIGRATION_3_4,
+                DestinyDatabase.MIGRATION_4_5
             )
             .fallbackToDestructiveMigration(false)
             .build()

@@ -26,6 +26,8 @@ data class TaskEntity(
     val scheduledAtEpochMs: Long,
     val startTimeEpochMs: Long? = null,
     val deadlineEpochMs: Long,
+    val customReminderEpochMs: Long? = null,
+    val preDeadlineMinutes: Int? = null,
     val estimatedMinutes: Int? = null,
     val priority: Priority = Priority.MEDIUM,
     val energyLevel: EnergyLevel = EnergyLevel.MEDIUM,

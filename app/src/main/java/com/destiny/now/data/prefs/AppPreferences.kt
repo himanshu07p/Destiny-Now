@@ -103,6 +103,8 @@ data class SettingsState(
     val aiModel: String = AppPreferences.DEFAULT_AI_MODEL,
     val aiNickname: String = AppPreferences.DEFAULT_AI_NICKNAME,
     val autoSnoozeMinutes: Int = AppPreferences.DEFAULT_AUTO_SNOOZE_MIN,
+    val defaultPreDeadlineMinutes: Int = 0,
+    val startTimeRemindersEnabled: Boolean = true,
     val rolloverHour: Int = 0,
     val rolloverMinute: Int = 5,
     val lastRolloverDate: String = "",
@@ -158,6 +160,8 @@ class AppPreferences(private val context: Context) {
         private val KEY_AI_MODEL = stringPreferencesKey("ai_model")
         private val KEY_AI_NICKNAME = stringPreferencesKey("ai_nickname")
         private val KEY_AUTO_SNOOZE_MIN = intPreferencesKey("auto_snooze_min")
+        private val KEY_DEFAULT_PRE_DEADLINE_MIN = intPreferencesKey("default_pre_deadline_min")
+        private val KEY_START_TIME_REMINDERS = booleanPreferencesKey("start_time_reminders")
         private val KEY_ROLLOVER_HOUR = intPreferencesKey("rollover_hour")
         private val KEY_ROLLOVER_MINUTE = intPreferencesKey("rollover_minute")
         private val KEY_LAST_ROLLOVER_DATE = stringPreferencesKey("last_rollover_date")
@@ -226,6 +230,8 @@ class AppPreferences(private val context: Context) {
         aiModel = this[KEY_AI_MODEL] ?: DEFAULT_AI_MODEL,
         aiNickname = this[KEY_AI_NICKNAME] ?: DEFAULT_AI_NICKNAME,
         autoSnoozeMinutes = (this[KEY_AUTO_SNOOZE_MIN] ?: DEFAULT_AUTO_SNOOZE_MIN).coerceIn(5, 10),
+        defaultPreDeadlineMinutes = (this[KEY_DEFAULT_PRE_DEADLINE_MIN] ?: 0).coerceIn(0, 1440),
+        startTimeRemindersEnabled = this[KEY_START_TIME_REMINDERS] ?: true,
         rolloverHour = (this[KEY_ROLLOVER_HOUR] ?: 0).coerceIn(0, 23),
         rolloverMinute = (this[KEY_ROLLOVER_MINUTE] ?: 5).coerceIn(0, 59),
         lastRolloverDate = this[KEY_LAST_ROLLOVER_DATE] ?: "",
@@ -274,6 +280,14 @@ class AppPreferences(private val context: Context) {
 
     suspend fun setAutoSnoozeMinutes(minutes: Int) {
         context.dataStore.edit { it[KEY_AUTO_SNOOZE_MIN] = minutes.coerceIn(5, 10) }
+    }
+
+    suspend fun setDefaultPreDeadlineMinutes(minutes: Int) {
+        context.dataStore.edit { it[KEY_DEFAULT_PRE_DEADLINE_MIN] = minutes.coerceIn(0, 1440) }
+    }
+
+    suspend fun setStartTimeRemindersEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[KEY_START_TIME_REMINDERS] = enabled }
     }
 
     suspend fun setRolloverTime(hour: Int, minute: Int) {

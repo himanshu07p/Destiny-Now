@@ -19,27 +19,57 @@ class DeadlineAlarmScheduler(private val context: Context) {
             true
         }
 
-    fun scheduleForTask(task: TaskEntity) {
+    fun scheduleForTask(task: TaskEntity, defaultPreDeadlineMin: Int = 0, startTimeEnabled: Boolean = true) {
         if (task.status != TaskStatus.PENDING) {
             cancel(task.id)
             return
         }
-        val triggerAt = task.snoozeUntilEpochMs ?: task.deadlineEpochMs
         val now = System.currentTimeMillis()
-        if (triggerAt <= now - 60_000L && task.snoozeUntilEpochMs == null) {
-            // Avoid firing stale historical deadlines immediately on bulk import.
-            return
+
+        // 1. Main deadline / snooze alarm
+        val triggerAt = task.snoozeUntilEpochMs ?: task.deadlineEpochMs
+        if (triggerAt > now - 60_000L || task.snoozeUntilEpochMs != null) {
+            scheduleAt(task.id, triggerAt.coerceAtLeast(now + 2_000L), NotificationHelper.REMINDER_DEADLINE)
         }
-        scheduleAt(task.id, triggerAt.coerceAtLeast(now + 2_000L))
+
+        // 2. Pre-deadline reminder
+        val preMin = task.preDeadlineMinutes ?: defaultPreDeadlineMin
+        val preTrigger = task.deadlineEpochMs - preMin * 60_000L
+        if (preMin > 0 && preTrigger > now) {
+            scheduleAt(task.id, preTrigger, NotificationHelper.REMINDER_PRE_DEADLINE)
+        } else {
+            cancelType(task.id, NotificationHelper.REMINDER_PRE_DEADLINE)
+        }
+
+        // 3. Start-time reminder
+        val startAt = task.startTimeEpochMs
+        if (startTimeEnabled && startAt != null && startAt > now) {
+            scheduleAt(task.id, startAt, NotificationHelper.REMINDER_START_TIME)
+        } else {
+            cancelType(task.id, NotificationHelper.REMINDER_START_TIME)
+        }
+
+        // 4. Custom per-task reminder
+        val customAt = task.customReminderEpochMs
+        if (customAt != null && customAt > now) {
+            scheduleAt(task.id, customAt, NotificationHelper.REMINDER_CUSTOM)
+        } else {
+            cancelType(task.id, NotificationHelper.REMINDER_CUSTOM)
+        }
     }
 
-    fun scheduleAt(taskId: String, triggerAtEpochMs: Long) {
+    fun scheduleAt(
+        taskId: String,
+        triggerAtEpochMs: Long,
+        type: String = NotificationHelper.REMINDER_DEADLINE
+    ) {
         val intent = Intent(context, DeadlineAlarmReceiver::class.java).apply {
             putExtra(NotificationHelper.EXTRA_TASK_ID, taskId)
+            putExtra(NotificationHelper.EXTRA_REMINDER_TYPE, type)
         }
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            NotificationHelper.notificationIdFor(taskId),
+            NotificationHelper.notificationIdFor(taskId, type),
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -58,9 +88,9 @@ class DeadlineAlarmScheduler(private val context: Context) {
                     pendingIntent
                 )
             }
-            Log.d(TAG, "Scheduled alarm task=$taskId at=$triggerAtEpochMs exact=${canScheduleExactAlarms()}")
+            Log.d(TAG, "Scheduled $type alarm task=$taskId at=$triggerAtEpochMs exact=${canScheduleExactAlarms()}")
         } catch (e: SecurityException) {
-            Log.w(TAG, "Exact alarm denied for task=$taskId, falling back", e)
+            Log.w(TAG, "Exact alarm denied for task=$taskId type=$type, falling back", e)
             alarmManager.setAndAllowWhileIdle(
                 AlarmManager.RTC_WAKEUP,
                 triggerAtEpochMs,
@@ -69,13 +99,14 @@ class DeadlineAlarmScheduler(private val context: Context) {
         }
     }
 
-    fun cancel(taskId: String) {
+    private fun cancelType(taskId: String, type: String) {
         val intent = Intent(context, DeadlineAlarmReceiver::class.java).apply {
             putExtra(NotificationHelper.EXTRA_TASK_ID, taskId)
+            putExtra(NotificationHelper.EXTRA_REMINDER_TYPE, type)
         }
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            NotificationHelper.notificationIdFor(taskId),
+            NotificationHelper.notificationIdFor(taskId, type),
             intent,
             PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
         )
@@ -83,11 +114,24 @@ class DeadlineAlarmScheduler(private val context: Context) {
             alarmManager.cancel(pendingIntent)
             pendingIntent.cancel()
         }
+    }
+
+    fun cancel(taskId: String) {
+        listOf(
+            NotificationHelper.REMINDER_DEADLINE,
+            NotificationHelper.REMINDER_PRE_DEADLINE,
+            NotificationHelper.REMINDER_START_TIME,
+            NotificationHelper.REMINDER_CUSTOM
+        ).forEach { cancelType(taskId, it) }
         NotificationHelper.cancelNotification(context, taskId)
     }
 
-    fun syncAll(pendingTasks: List<TaskEntity>) {
-        pendingTasks.forEach { scheduleForTask(it) }
+    fun syncAll(
+        pendingTasks: List<TaskEntity>,
+        defaultPreDeadlineMin: Int = 0,
+        startTimeEnabled: Boolean = true
+    ) {
+        pendingTasks.forEach { scheduleForTask(it, defaultPreDeadlineMin, startTimeEnabled) }
     }
 
     companion object {

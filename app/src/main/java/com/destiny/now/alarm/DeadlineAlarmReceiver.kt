@@ -20,6 +20,8 @@ class DeadlineAlarmReceiver : BroadcastReceiver(), KoinComponent {
 
     override fun onReceive(context: Context, intent: Intent) {
         val taskId = intent.getStringExtra(NotificationHelper.EXTRA_TASK_ID) ?: return
+        val reminderType = intent.getStringExtra(NotificationHelper.EXTRA_REMINDER_TYPE)
+            ?: NotificationHelper.REMINDER_DEADLINE
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
@@ -29,6 +31,18 @@ class DeadlineAlarmReceiver : BroadcastReceiver(), KoinComponent {
                     return@launch
                 }
                 val settings = appPreferences.getSettings()
+                if (reminderType != NotificationHelper.REMINDER_DEADLINE) {
+                    val preMin = task.preDeadlineMinutes ?: settings.defaultPreDeadlineMinutes
+                    NotificationHelper.showReminderNotification(
+                        context = context,
+                        task = task,
+                        type = reminderType,
+                        preDeadlineMin = preMin
+                    )
+                    Log.d("DestinyNow", "Fired $reminderType reminder task=$taskId")
+                    return@launch
+                }
+
                 val nextNudgeCount = task.autoSnoozeCount + 1
                 val nextTrigger = System.currentTimeMillis() + settings.autoSnoozeMinutes * 60_000L
 
@@ -47,9 +61,9 @@ class DeadlineAlarmReceiver : BroadcastReceiver(), KoinComponent {
                 )
                 // Auto-snooze anti-swipe loop runs only in ADHD Mode.
                 if (settings.adhdMode) {
-                    scheduler.scheduleAt(taskId, nextTrigger)
+                    scheduler.scheduleAt(taskId, nextTrigger, NotificationHelper.REMINDER_DEADLINE)
                 }
-                Log.d("DestinyNow", "Fired alarm task=$taskId nudge=$nextNudgeCount nextInMin=${settings.autoSnoozeMinutes}")
+                Log.d("DestinyNow", "Fired deadline alarm task=$taskId nudge=$nextNudgeCount nextInMin=${settings.autoSnoozeMinutes}")
             } finally {
                 pendingResult.finish()
             }

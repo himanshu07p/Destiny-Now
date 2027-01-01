@@ -419,8 +419,18 @@ fun FocusScreen(
         TaskEditorSheet(
             initialTask = item.task,
             onDismiss = { showEditSheet = false },
-            onSave = { title, notes, deadlineMs, priority, est, recurrence, startMs ->
-                viewModel.updateTask(title, notes, deadlineMs, priority, est, recurrence, startMs)
+            onSave = { title, notes, deadlineMs, priority, est, recurrence, startMs, preMin, customMs ->
+                viewModel.updateTask(
+                    title = title,
+                    notes = notes,
+                    deadlineEpochMs = deadlineMs,
+                    priority = priority,
+                    estimatedMinutes = est,
+                    recurrenceRule = recurrence,
+                    startTimeEpochMs = startMs,
+                    preDeadlineMinutes = preMin,
+                    customReminderEpochMs = customMs
+                )
             }
         )
     }

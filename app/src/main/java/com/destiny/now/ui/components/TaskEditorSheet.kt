@@ -68,7 +68,7 @@ fun TaskEditorSheet(
     initialTask: TaskEntity? = null,
     initialDraftTitle: String? = null,
     onDismiss: () -> Unit,
-    onSave: (title: String, notes: String?, deadlineEpochMs: Long, priority: Priority, estimatedMinutes: Int?, recurrenceRule: RecurrenceRule, startTimeEpochMs: Long?) -> Unit
+    onSave: (title: String, notes: String?, deadlineEpochMs: Long, priority: Priority, estimatedMinutes: Int?, recurrenceRule: RecurrenceRule, startTimeEpochMs: Long?, preDeadlineMinutes: Int?, customReminderEpochMs: Long?) -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var title by remember(initialTask, initialDraftTitle) {
@@ -91,9 +91,21 @@ fun TaskEditorSheet(
     var estimatedMinutesText by remember(initialTask) {
         mutableStateOf(initialTask?.estimatedMinutes?.toString() ?: "25")
     }
+    var preDeadlineMinutes by remember(initialTask) {
+        mutableStateOf(initialTask?.preDeadlineMinutes)
+    }
+    var useCustomReminder by remember(initialTask) {
+        mutableStateOf(initialTask?.customReminderEpochMs != null)
+    }
+    var customReminderEpochMs by remember(initialTask) {
+        mutableLongStateOf(
+            initialTask?.customReminderEpochMs ?: (deadlineEpochMs - 900_000L).coerceAtLeast(System.currentTimeMillis() + 60_000L)
+        )
+    }
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
     var showStartTimePicker by remember { mutableStateOf(false) }
+    var showCustomReminderTimePicker by remember { mutableStateOf(false) }
 
     val zone = remember { ZoneId.systemDefault() }
     val currentZoned = remember(deadlineEpochMs) {
@@ -256,6 +268,61 @@ fun TaskEditorSheet(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            // Pre-deadline reminder chips
+            Text(
+                text = "Pre-deadline reminder",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(null to "Default", 0 to "Off", 10 to "10m", 30 to "30m", 60 to "1h").forEach { (mins, label) ->
+                    AssistChip(
+                        onClick = { preDeadlineMinutes = mins },
+                        label = { Text(label) },
+                        shape = RoundedCornerShape(12.dp),
+                        border = if (preDeadlineMinutes == mins) {
+                            androidx.compose.material3.AssistChipDefaults.assistChipBorder(
+                                enabled = true,
+                                borderColor = MaterialTheme.colorScheme.primary
+                            )
+                        } else {
+                            androidx.compose.material3.AssistChipDefaults.assistChipBorder(enabled = true)
+                        }
+                    )
+                }
+            }
+
+            // Custom reminder toggle + time picker
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Custom reminder time",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Switch(
+                    checked = useCustomReminder,
+                    onCheckedChange = { useCustomReminder = it }
+                )
+            }
+            if (useCustomReminder) {
+                val customZoned = Instant.ofEpochMilli(customReminderEpochMs).atZone(zone)
+                FilledTonalButton(
+                    onClick = { showCustomReminderTimePicker = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Rounded.Schedule, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.size(8.dp))
+                    Text("Remind at ${customZoned.format(dateFmt)} ${customZoned.format(timeFmt)}")
+                }
+            }
+
             Spacer(modifier = Modifier.height(4.dp))
 
             Button(
@@ -268,7 +335,9 @@ fun TaskEditorSheet(
                             priority,
                             estimatedMinutesText.toIntOrNull()?.takeIf { it > 0 },
                             recurrence,
-                            if (useTimeBlock) startTimeEpochMs.coerceAtMost(deadlineEpochMs - 60_000L) else null
+                            if (useTimeBlock) startTimeEpochMs.coerceAtMost(deadlineEpochMs - 60_000L) else null,
+                            preDeadlineMinutes,
+                            if (useCustomReminder) customReminderEpochMs else null
                         )
                         onDismiss()
                     }
@@ -393,6 +462,44 @@ fun TaskEditorSheet(
             },
             dismissButton = {
                 TextButton(onClick = { showTimePicker = false }) { Text("Cancel") }
+            }
+        )
+    }
+
+    if (showCustomReminderTimePicker) {
+        val customZoned = remember(customReminderEpochMs) {
+            Instant.ofEpochMilli(customReminderEpochMs).atZone(zone)
+        }
+        val customPickerState = rememberTimePickerState(
+            initialHour = customZoned.hour,
+            initialMinute = customZoned.minute,
+            is24Hour = true
+        )
+        AlertDialog(
+            onDismissRequest = { showCustomReminderTimePicker = false },
+            title = { Text("Pick custom reminder time") },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    TimePicker(state = customPickerState)
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val pickedTime = LocalTime.of(customPickerState.hour, customPickerState.minute)
+                        customReminderEpochMs = LocalDateTime.of(currentZoned.toLocalDate(), pickedTime)
+                            .atZone(zone)
+                            .toInstant()
+                            .toEpochMilli()
+                        showCustomReminderTimePicker = false
+                    }
+                ) { Text("OK") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCustomReminderTimePicker = false }) { Text("Cancel") }
             }
         )
     }
