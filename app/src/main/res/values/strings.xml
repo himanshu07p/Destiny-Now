@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Destiny Now</string>
+    <string name="notif_channel_deadlines">Task Deadlines</string>
+    <string name="notif_channel_deadlines_desc">Persistent deadline reminders with auto-snooze loop until Done or Snooze 15m.</string>
+    <string name="shortcut_quick_add">Quick Add</string>
+    <string name="shortcut_quick_add_long">Add a new task right away</string>
+</resources>
